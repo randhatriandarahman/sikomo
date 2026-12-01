@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIKOMO Admin</title><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="net"></canvas><div class="plx" id="plx"></div>
+<div class="adm" id="lg"><div class="card" style="max-width:380px;margin:12vh auto"><h2 style="margin:0">SIKOMO Admin</h2><label>Password</label><input type="password" id="pw"><button class="btn" id="go">Masuk</button><div id="am"></div></div></div>
+<div class="adm hidden" id="pn">
+ <div style="display:flex;justify-content:space-between;align-items:center"><h1 style="color:var(--b5)">Panel Admin SIKOMO</h1><a href="index.html">← Ke aplikasi</a></div>
+ <div class="stats"><div class="card"><b id="s1">0</b>Menunggu</div><div class="card"><b id="s2">0</b>Aktif</div><div class="card"><b id="s3">0</b>Total Pesan</div></div>
+ <div class="card"><h2 style="margin-top:0">Permintaan Akun</h2><table id="t1"></table></div>
+ <div class="card" style="margin-top:14px"><h2 style="margin-top:0">Pegawai Terdaftar</h2><table id="t2"></table></div>
+ <div class="card" style="margin-top:14px"><h2 style="margin-top:0">Pengumuman</h2><input id="an" placeholder="Teks pengumuman untuk semua pegawai"><button class="btn" id="sa" style="width:auto;padding:10px 20px">Kirim / Kosongkan</button>
+  <button class="btn" id="cl" style="width:auto;padding:10px 20px;margin-left:8px;background:var(--no)">Hapus Semua Chat</button></div>
+</div>
+<script src="admin.js"></script></body></html>
