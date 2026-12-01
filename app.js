@@ -4,6 +4,7 @@ const $=s=>document.querySelector(s);
 const DB={get:(k,d)=>{try{return JSON.parse(localStorage.getItem('sikomo_'+k))??d}catch(e){return d}},
  set:(k,v)=>{try{localStorage.setItem('sikomo_'+k,JSON.stringify(v));return true}catch(e){alert('Penyimpanan penuh / file terlalu besar.');return false}}};
 const UNITS=['IGD','Rawat Inap','Rawat Jalan','Farmasi','Laboratorium','Radiologi','Administrasi','Gizi','Keperawatan','IT / SIMRS','Manajemen'];
+async function hash(p){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sikomo|'+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of 'sikomo|'+p)h=(h*33)^c.charCodeAt(0);return 'x'+(h>>>0).toString(16)}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ini=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
 let me=DB.get('session',null),peer=null;
@@ -23,15 +24,17 @@ addEventListener('resize',rs);rs();
 const note=(t,c)=>$('#am').innerHTML=`<div class="msg ${c}">${t}</div>`;
 $('#tL').onclick=()=>{$('#fL').classList.remove('hidden');$('#fR').classList.add('hidden');$('#tL').className='on';$('#tR').className='';$('#am').innerHTML=''};
 $('#tR').onclick=()=>{$('#fR').classList.remove('hidden');$('#fL').classList.add('hidden');$('#tR').className='on';$('#tL').className='';$('#am').innerHTML=''};
-$('#bR').onclick=()=>{const n=$('#rn').value.trim();if(!n)return note('Nama wajib diisi.','err');
+$('#bR').onclick=async()=>{const n=$('#rn').value.trim(),p=$('#rp').value;if(!n)return note('Nama wajib diisi.','err');
+ if(p.length<6)return note('Password minimal 6 karakter.','err');if(p!==$('#rp2').value)return note('Konfirmasi password tidak sama.','err');
  const us=DB.get('users',[]);if(us.some(u=>u.name.toLowerCase()==n.toLowerCase()))return note('Nama sudah terdaftar.','err');
- us.push({id:Date.now(),name:n,unit:$('#ru').value,status:'pending',at:Date.now()});DB.set('users',us);$('#rn').value='';
+ us.push({id:Date.now(),name:n,unit:$('#ru').value,pw:await hash(p),status:'pending',at:Date.now()});DB.set('users',us);$('#rn').value=$('#rp').value=$('#rp2').value='';
  note('Pendaftaran terkirim. Mohon tunggu persetujuan admin.','ok')};
-$('#bL').onclick=()=>{const n=$('#ln').value.trim().toLowerCase(),u=DB.get('users',[]).find(u=>u.name.toLowerCase()==n);
- if(!u)return note('Nama belum terdaftar.','err');
+$('#bL').onclick=async()=>{const n=$('#ln').value.trim().toLowerCase(),u=DB.get('users',[]).find(u=>u.name.toLowerCase()==n);
+ if(!u||u.pw!==await hash($('#lp').value))return note('Username atau password salah.','err');
  if(u.status=='pending')return note('Akun masih menunggu persetujuan admin.','info');
  if(u.status!='approved')return note('Pendaftaran ditolak / akun dinonaktifkan.','err');
- me=u;DB.set('session',u);start()};
+ const{pw,...s}=u;me=s;DB.set('session',s);start()};
+$('#lp').onkeydown=e=>{if(e.key=='Enter')$('#bL').click()};
 $('#out').onclick=()=>{DB.set('session',null);location.reload()};
 /* --- app --- */
 function start(){$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');
