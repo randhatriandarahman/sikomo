@@ -22,7 +22,7 @@
 <section id="app" class="hidden">
  <aside class="side">
   <div class="me"><div class="av" id="mav"></div><div><b id="mnm"></b><small id="mun"></small></div><button id="out">Keluar</button></div>
-  <input id="q" placeholder="Cari pegawai / unit...">
+  <div class="srow"><input id="q" placeholder="Cari pegawai / unit / grup..."><button class="ib" id="ng" title="Buat grup">👥</button></div>
   <div id="list"></div>
  </aside>
  <main class="chat">
@@ -30,13 +30,14 @@
   <div id="noch" class="empty"><div style="font-size:3rem">🏥</div><p>Pilih pegawai untuk memulai percakapan</p></div>
   <div id="cv" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0">
    <div class="chead"><button class="ib" id="back" style="background:#fff;color:var(--b4)">←</button><div class="av on" id="pav"></div><div><b id="pnm"></b><br><small id="pun"></small></div>
-    <div class="acts"><button class="ib" id="vc" title="Telepon">📞</button><button class="ib" id="vd" title="Video call">🎥</button></div></div>
+    <div class="acts"><button class="ib hidden" id="dg" title="Hapus grup" style="background:var(--no)">🗑</button><button class="ib" id="vc" title="Telepon">📞</button><button class="ib" id="vd" title="Video call">🎥</button></div></div>
    <div id="msgs"></div>
    <div class="comp"><label class="ib g" style="display:grid;place-items:center;margin:0;cursor:pointer" title="Foto/Video/File">📎<input type="file" id="fi" hidden></label><input type="text" id="mt" placeholder="Tulis pesan..."><button class="ib" id="snd">➤</button></div>
   </div>
  </main>
 </section>
 </div>
+<div id="gm" class="hidden"><div class="card" style="width:min(400px,92vw)"><h3 style="color:var(--b5)">Buat Grup Baru</h3><label>Nama Grup</label><input id="gname" placeholder="mis. Tim IGD Shift Pagi"><label>Anggota</label><div id="gmem"></div><button class="btn" id="gok">Buat Grup</button><button class="btn" id="gx" style="background:#64748b;box-shadow:none">Batal</button></div></div>
 <div id="call" class="hidden"><div class="pulse" id="cav"></div><h2 id="cnm"></h2><p id="cst"></p><video id="lv" autoplay muted playsinline class="hidden"></video>
  <div class="cbar"><button class="ib" id="cm">🎤</button><button class="ib" id="cc">📷</button><button class="ib end" id="ce">✖</button></div></div>
 <script src="app.js"></script></body></html>
