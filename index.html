@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIKOMO - Sistem Komunikasi Monompia</title><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="net"></canvas>
+<div class="plx" id="plx"></div>
+<div class="wrap">
+<section id="auth">
+ <div class="hero">
+  <h1>SI<b>KOMO</b></h1>
+  <p><b>Sistem Komunikasi Monompia</b><br>Platform komunikasi internal pegawai Rumah Sakit Monompia Kotamobagu. Cepat, aman, terhubung antar pelayanan.</p>
+  <svg class="ecg" viewBox="0 0 440 80"><path d="M0 40H110L130 40 145 10 165 70 185 25 200 40H300L320 40 335 12 355 68 375 28 390 40H440"/></svg>
+  <div class="chips"><span>💬 Chat</span><span>📷 Foto & Video</span><span>📎 File</span><span>📞 Telepon</span><span>🎥 Video Call</span></div>
+ </div>
+ <div class="card">
+  <div class="tabs"><button id="tL" class="on">Masuk</button><button id="tR">Daftar</button></div>
+  <form id="fL" onsubmit="return false"><label>Nama</label><input id="ln" placeholder="Nama lengkap terdaftar"><button class="btn" id="bL">Masuk</button></form>
+  <form id="fR" class="hidden" onsubmit="return false"><label>Nama</label><input id="rn" placeholder="Nama lengkap"><label>Pelayanan / Unit</label><select id="ru"></select><button class="btn" id="bR">Kirim Pendaftaran</button></form>
+  <div id="am"></div>
+  <p style="margin-top:14px;font-size:.75rem;text-align:center"><a href="admin.html">Halaman Admin</a></p>
+ </div>
+</section>
+<section id="app" class="hidden">
+ <aside class="side">
+  <div class="me"><div class="av" id="mav"></div><div><b id="mnm"></b><small id="mun"></small></div><button id="out">Keluar</button></div>
+  <input id="q" placeholder="Cari pegawai / unit...">
+  <div id="list"></div>
+ </aside>
+ <main class="chat">
+  <div class="banner hidden" id="ann"></div>
+  <div id="noch" class="empty"><div style="font-size:3rem">🏥</div><p>Pilih pegawai untuk memulai percakapan</p></div>
+  <div id="cv" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0">
+   <div class="chead"><button class="ib" id="back" style="background:#fff;color:var(--b4)">←</button><div class="av on" id="pav"></div><div><b id="pnm"></b><br><small id="pun"></small></div>
+    <div class="acts"><button class="ib" id="vc" title="Telepon">📞</button><button class="ib" id="vd" title="Video call">🎥</button></div></div>
+   <div id="msgs"></div>
+   <div class="comp"><label class="ib g" style="display:grid;place-items:center;margin:0;cursor:pointer" title="Foto/Video/File">📎<input type="file" id="fi" hidden></label><input type="text" id="mt" placeholder="Tulis pesan..."><button class="ib" id="snd">➤</button></div>
+  </div>
+ </main>
+</section>
+</div>
+<div id="call" class="hidden"><div class="pulse" id="cav"></div><h2 id="cnm"></h2><p id="cst"></p><video id="lv" autoplay muted playsinline class="hidden"></video>
+ <div class="cbar"><button class="ib" id="cm">🎤</button><button class="ib" id="cc">📷</button><button class="ib end" id="ce">✖</button></div></div>
+<script src="app.js"></script></body></html>
