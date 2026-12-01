@@ -40,28 +40,52 @@ $('#out').onclick=()=>{DB.set('session',null);location.reload()};
 function start(){$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');
  $('#mav').textContent=ini(me.name);$('#mnm').textContent=me.name;$('#mun').textContent=me.unit;list();ann()}
 function ann(){const a=DB.get('ann','');$('#ann').classList.toggle('hidden',!a);$('#ann').textContent='📢 '+a}
-const msgs=()=>DB.get('msgs',[]);
-const conv=()=>msgs().filter(m=>(m.from==me.id&&m.to==peer.id)||(m.from==peer.id&&m.to==me.id));
-function list(){const q=$('#q').value.toLowerCase(),all=msgs();
- $('#list').innerHTML=DB.get('users',[]).filter(u=>u.status=='approved'&&u.id!=me.id&&(u.name+u.unit).toLowerCase().includes(q)).map(u=>{
-  const l=all.filter(m=>(m.from==u.id&&m.to==me.id)||(m.from==me.id&&m.to==u.id)).pop();
-  return `<div class="ct ${peer&&peer.id==u.id?'on':''}" data-id="${u.id}"><div class="av on">${ini(u.name)}</div><div><div class="n">${esc(u.name)}</div><small>${esc(u.unit)}${l?' · '+esc(l.type=='text'?l.text.slice(0,20):'['+l.type+']'):''}</small></div></div>`}).join('')||'<p class="empty" style="padding:20px">Belum ada pegawai lain</p>'}
+const msgs=()=>DB.get('msgs',[]),bcs=()=>DB.get('bc',[]),groups=()=>DB.get('groups',[]).filter(g=>g.members.includes(me.id));
+const conv=()=>peer.g?msgs().filter(m=>m.g&&m.to==peer.id):msgs().filter(m=>!m.g&&((m.from==me.id&&m.to==peer.id)||(m.from==peer.id&&m.to==me.id)));
+const prev=l=>!l?'':l.del?' · 🚫 dihapus':' · '+esc(l.type=='text'?l.text.slice(0,20):'['+l.type+']');
+function list(){const q=$('#q').value.toLowerCase(),all=msgs(),lb=bcs().pop();
+ const B=`<div class="ct bc ${peer&&peer.bc?'on':''}" data-t="b"><div class="av">📢</div><div><div class="n">Siaran (Broadcast)</div><small>${lb?esc(lb.name)+': '+esc(lb.text.slice(0,20)):'Pengumuman untuk semua'}</small></div></div>`;
+ const G=groups().filter(g=>g.name.toLowerCase().includes(q)).map(g=>`<div class="ct gr ${peer&&peer.id==g.id?'on':''}" data-t="g" data-id="${g.id}"><div class="av">👥</div><div><div class="n">${esc(g.name)}</div><small>${g.members.length} anggota${prev(all.filter(m=>m.g&&m.to==g.id).pop())}</small></div></div>`).join('');
+ const U=DB.get('users',[]).filter(u=>u.status=='approved'&&u.id!=me.id&&(u.name+u.unit).toLowerCase().includes(q)).map(u=>{
+  const l=all.filter(m=>!m.g&&((m.from==u.id&&m.to==me.id)||(m.from==me.id&&m.to==u.id))).pop();
+  return `<div class="ct ${peer&&peer.id==u.id?'on':''}" data-t="u" data-id="${u.id}"><div class="av on">${ini(u.name)}</div><div><div class="n">${esc(u.name)}</div><small>${esc(u.unit)}${prev(l)}</small></div></div>`}).join('');
+ $('#list').innerHTML=B+G+U}
 $('#q').oninput=list;
-$('#list').onclick=e=>{const c=e.target.closest('.ct');if(!c)return;peer=DB.get('users',[]).find(u=>u.id==c.dataset.id);
- $('#noch').classList.add('hidden');$('#cv').classList.remove('hidden');$('#app').classList.add('chatting');
- $('#pav').textContent=ini(peer.name);$('#pnm').textContent=peer.name;$('#pun').textContent=peer.unit;list();render()};
+function closeChat(){peer=null;$('#cv').classList.add('hidden');$('#noch').classList.remove('hidden');$('#app').classList.remove('chatting');list()}
+$('#list').onclick=e=>{const c=e.target.closest('.ct');if(!c)return;const t=c.dataset.t,id=c.dataset.id;
+ peer=t=='b'?{id:'b',bc:1,name:'Siaran (Broadcast)',unit:'Pesan untuk seluruh pegawai'}:t=='g'?groups().find(g=>g.id==id):DB.get('users',[]).find(u=>u.id==id);
+ const sp=!!(peer.bc||peer.g);$('#noch').classList.add('hidden');$('#cv').classList.remove('hidden');$('#app').classList.add('chatting');
+ $('#pav').textContent=peer.bc?'📢':peer.g?'👥':ini(peer.name);$('#pnm').textContent=peer.name;$('#pun').textContent=peer.g?peer.members.length+' anggota':peer.unit;
+ $('#vc').classList.toggle('hidden',sp);$('#vd').classList.toggle('hidden',sp);$('#dg').classList.toggle('hidden',!(peer.g&&peer.owner==me.id));
+ $('.comp label').classList.toggle('hidden',!!peer.bc);$('#mt').placeholder=peer.bc?'Tulis siaran untuk semua pegawai...':'Tulis pesan...';list();render()};
 $('#back').onclick=()=>$('#app').classList.remove('chatting');
 const tm=t=>new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
-function body(m){if(m.type=='image')return `<img src="${m.data}">`;if(m.type=='video')return `<video src="${m.data}" controls></video>`;
+function body(m){if(m.del)return '<i>🚫 Pesan ini dihapus</i>';if(m.type=='image')return `<img src="${m.data}">`;if(m.type=='video')return `<video src="${m.data}" controls></video>`;
  if(m.type=='file')return `📎 <a href="${m.data}" download="${esc(m.name)}">${esc(m.name)}</a>`;return esc(m.text)}
-function render(){if(!peer)return;const c=conv(),box=$('#msgs');
- box.innerHTML=c.map(m=>`<div class="b ${m.from==me.id?'me':''}">${body(m)}<time>${tm(m.at)}</time></div>`).join('')||'<p class="empty">Mulai percakapan 👋</p>';box.scrollTop=box.scrollHeight}
-function send(o){const a=msgs();a.push({id:Date.now(),from:me.id,to:peer.id,at:Date.now(),...o});if(DB.set('msgs',a)){render();list()}}
+function render(){if(!peer)return;const box=$('#msgs'),us=DB.get('users',[]);let h;
+ if(peer.bc)h=bcs().map(m=>`<div class="b ${m.from==me.id?'me':''} ${m.admin?'adm':''}"><small><b>${m.admin?'🛡 ':''}${esc(m.name)}</b> · ${esc(m.unit)}</small>${esc(m.text)}<time>${tm(m.at)}</time>${m.from==me.id?`<span class="del" data-k="bc" data-id="${m.id}">🗑</span>`:''}</div>`);
+ else h=conv().map(m=>{const s=peer.g&&m.from!=me.id?`<small><b>${esc((us.find(u=>u.id==m.from)||{name:'?'}).name)}</b></small>`:'';
+  return `<div class="b ${m.from==me.id?'me':''}">${s}${body(m)}<time>${tm(m.at)}</time>${m.from==me.id&&!m.del?`<span class="del" data-id="${m.id}">🗑</span>`:''}</div>`});
+ box.innerHTML=h.join('')||'<p class="empty">Belum ada pesan 👋</p>';box.scrollTop=box.scrollHeight}
+$('#msgs').onclick=e=>{const d=e.target.closest('.del');if(!d||!confirm('Hapus pesan ini?'))return;
+ if(d.dataset.k=='bc')DB.set('bc',bcs().filter(m=>!(m.id==d.dataset.id&&m.from==me.id)));
+ else DB.set('msgs',msgs().map(m=>m.id==d.dataset.id&&m.from==me.id?{id:m.id,from:m.from,to:m.to,g:m.g,at:m.at,type:'text',text:'',del:1}:m));
+ render();list()};
+function send(o){if(peer.bc){if(o.type!='text')return;const a=bcs();a.push({id:Date.now(),from:me.id,name:me.name,unit:me.unit,text:o.text,at:Date.now()});if(DB.set('bc',a)){render();list()}return}
+ const a=msgs();a.push({id:Date.now(),from:me.id,to:peer.id,g:peer.g?1:0,at:Date.now(),...o});if(DB.set('msgs',a)){render();list()}}
 $('#snd').onclick=()=>{const t=$('#mt').value.trim();if(t){send({type:'text',text:t});$('#mt').value=''}};
 $('#mt').onkeydown=e=>{if(e.key=='Enter')$('#snd').click()};
 $('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>2e6){alert('Maksimal 2 MB (versi demo).');return}
  const r=new FileReader();r.onload=()=>send({type:f.type.startsWith('image')?'image':f.type.startsWith('video')?'video':'file',data:r.result,name:f.name});r.readAsDataURL(f);e.target.value=''};
-addEventListener('storage',()=>{if(!me)return;list();render();ann()});
+/* grup */
+$('#ng').onclick=()=>{$('#gname').value='';$('#gmem').innerHTML=DB.get('users',[]).filter(u=>u.status=='approved'&&u.id!=me.id).map(u=>`<label class="ck"><input type="checkbox" value="${u.id}">${esc(u.name)} <small>&nbsp;${esc(u.unit)}</small></label>`).join('')||'<p style="padding:8px">Belum ada pegawai lain.</p>';$('#gm').classList.remove('hidden')};
+$('#gx').onclick=()=>$('#gm').classList.add('hidden');
+$('#gok').onclick=()=>{const n=$('#gname').value.trim(),ids=[...document.querySelectorAll('#gmem input:checked')].map(i=>+i.value);
+ if(!n)return alert('Nama grup wajib diisi.');if(!ids.length)return alert('Pilih minimal 1 anggota.');
+ const gs=DB.get('groups',[]);gs.push({id:'g'+Date.now(),g:1,name:n,owner:me.id,members:[me.id,...ids],at:Date.now()});if(DB.set('groups',gs)){$('#gm').classList.add('hidden');list()}};
+$('#dg').onclick=()=>{if(peer&&peer.g&&peer.owner==me.id&&confirm('Hapus grup "'+peer.name+'" beserta pesannya?')){
+ DB.set('msgs',msgs().filter(m=>!(m.g&&m.to==peer.id)));DB.set('groups',DB.get('groups',[]).filter(g=>g.id!=peer.id));closeChat()}};
+addEventListener('storage',()=>{if(!me)return;if(peer&&peer.g&&!groups().some(g=>g.id==peer.id))return closeChat();list();render();ann()});
 /* --- telepon & video call (demo: kamera/mikrofon lokal, pairing nyata butuh WebRTC + signaling server) --- */
 let stream,tmr,sec,vid;
 async function call(video){vid=video;$('#call').classList.remove('hidden');$('#cav').textContent=ini(peer.name);$('#cnm').textContent=peer.name;$('#cst').textContent='Memanggil…';
