@@ -6,6 +6,7 @@ const set=(k,v)=>localStorage.setItem('sikomo_'+k,JSON.stringify(v));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function show(){$('#lg').classList.add('hidden');$('#pn').classList.remove('hidden');draw()}
 $('#go').onclick=()=>{if($('#pw').value===ADMIN_PASS){sessionStorage.adm=1;show()}else $('#am').innerHTML='<div class="msg err">Password salah.</div>'};
+$('#lo').onclick=()=>{sessionStorage.removeItem('adm');$('#pw').value='';$('#am').innerHTML='';$('#pn').classList.add('hidden');$('#lg').classList.remove('hidden')};
 $('#pw').onkeydown=e=>{if(e.key=='Enter')$('#go').click()};
 function draw(){const us=get('users',[]),p=us.filter(u=>u.status=='pending'),a=us.filter(u=>u.status!='pending');
  $('#s1').textContent=p.length;$('#s2').textContent=us.filter(u=>u.status=='approved').length;$('#s3').textContent=get('msgs',[]).length;
